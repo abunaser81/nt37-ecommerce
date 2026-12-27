@@ -1,0 +1,3 @@
+'use client';
+import {useStore,tk} from '../context/StoreContext';
+export default function ProductCard({p}){const s=useStore();return <div className="card"><img src={p.img} alt={p.name} onClick={()=>s.openDetail(p)}/><div className="row between"><span className="badge">{p.category}</span><button className="alt" onClick={()=>s.toggleWish(p)}>{s.wish.includes(p.id)?'♥':'♡'}</button></div><h3 onClick={()=>s.openDetail(p)}>{p.name}</h3><p>⭐ {p.rating} · {p.sold||0} sold · Stock {p.stock}</p><p><span className="price">{tk(p.price)}</span> <span className="old">{tk(p.old)}</span></p><div className="row"><button onClick={()=>s.addCart(p)}>Add to Cart</button><button className="alt" onClick={()=>{s.addCart(p);s.setView('checkout')}}>Buy Now</button></div></div>}
