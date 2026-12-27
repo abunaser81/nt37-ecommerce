@@ -1,5 +1,5 @@
 import {MongoClient} from 'mongodb';
-import {PRODUCTS,COUPONS} from '../../../lib/seed';
+import {PRODUCTS,COUPONS} from '../../../src/lib/seed';
 export const dynamic='force-dynamic';
 let client;
 async function db(){if(!process.env.MONGODB_URI)return null;if(!client){client=new MongoClient(process.env.MONGODB_URI);await client.connect();}return client.db(process.env.MONGODB_DB||'nt37');}
