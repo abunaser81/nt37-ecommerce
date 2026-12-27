@@ -1,0 +1,35 @@
+'use client';
+import {createContext,useContext,useEffect,useMemo,useState} from 'react';
+import {PRODUCTS,COUPONS,REVIEWS} from '../lib/seed';
+const Ctx=createContext(null);
+export const useStore=()=>useContext(Ctx);
+export const tk=n=>'BDT '+Number(n||0).toLocaleString('en-IN');
+const load=(k,d)=>{try{const v=localStorage.getItem('nt37_'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem('nt37_'+k,JSON.stringify(v));
+export function StoreProvider({children}){
+const [view,setView]=useState('home');const [q,setQ]=useState('');const [cat,setCat]=useState('All');const [sort,setSort]=useState('popular');
+const [products,setProducts]=useState(PRODUCTS);const [cart,setCart]=useState([]);const [wish,setWish]=useState([]);const [orders,setOrders]=useState([]);
+const [coupons,setCoupons]=useState(COUPONS);const [reviews,setReviews]=useState(REVIEWS);const [users,setUsers]=useState([{name:'Admin',email:'admin@nt37.com',role:'admin'}]);
+const [user,setUser]=useState(null);const [detail,setDetail]=useState(null);const [qty,setQty]=useState(1);const [toast,setToast]=useState('');
+const [coupon,setCoupon]=useState('');const [applied,setApplied]=useState(null);
+const [auth,setAuth]=useState({name:'',email:'',pass:''});const [form,setForm]=useState({name:'',phone:'',address:'',district:'Dhaka',payment:'Cash on Delivery'});
+const [banner,setBanner]=useState(0);const [left,setLeft]=useState('');
+useEffect(()=>{setCart(load('cart',[]));setWish(load('wish',[]));setOrders(load('orders',[]));setProducts(load('products',PRODUCTS));setCoupons(load('coupons',COUPONS));setReviews(load('reviews',REVIEWS));setUsers(load('users',[{name:'Admin',email:'admin@nt37.com',role:'admin'}]));setUser(load('user',null));fetch('/api/store').then(r=>r.json()).then(d=>{if(d.products&&d.products.length&&!localStorage.getItem('nt37_products'))setProducts(d.products)}).catch(()=>{});const t=setInterval(()=>{const e=new Date();e.setHours(23,59,59,999);const s=Math.max(0,Math.floor((e-Date.now())/1000));setLeft(Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+s%60+'s')},1000);const b=setInterval(()=>setBanner(x=>(x+1)%3),4000);return()=>{clearInterval(t);clearInterval(b)}},[]);
+const say=m=>{setToast(m);setTimeout(()=>setToast(''),3500)};
+const persist=(k,v,set)=>{set(v);save(k,v)};
+const list=useMemo(()=>{let a=products.filter(p=>(cat==='All'||p.category===cat)&&(p.name+' '+p.category+' '+p.desc).toLowerCase().includes(q.toLowerCase()));const s={low:(x,y)=>x.price-y.price,high:(x,y)=>y.price-x.price,rating:(x,y)=>y.rating-x.rating,popular:(x,y)=>(y.sold||0)-(x.sold||0)};return [...a].sort(s[sort])},[products,q,cat,sort]);
+const cartItems=cart.map(c=>({...products.find(p=>p.id===c.id),qty:c.qty})).filter(x=>x.name);
+const sub=cartItems.reduce((s,x)=>s+x.price*x.qty,0);const disc=applied?Math.round(sub*applied.off/100):0;const delivery=form.district==='Dhaka'?60:120;const total=Math.max(0,sub-disc+(cartItems.length?delivery:0));
+const addCart=(p,n=1)=>{const a=cart.map(x=>({...x}));const i=a.findIndex(x=>x.id===p.id);if(i>=0)a[i].qty+=n;else a.push({id:p.id,qty:n});persist('cart',a,setCart);say(p.name+' added to cart')};
+const setCartQty=(id,n)=>persist('cart',cart.map(c=>c.id===id?{...c,qty:Math.max(1,n)}:c),setCart);
+const removeCart=id=>persist('cart',cart.filter(c=>c.id!==id),setCart);
+const toggleWish=p=>{persist('wish',wish.includes(p.id)?wish.filter(x=>x!==p.id):[...wish,p.id],setWish);say('Wishlist updated')};
+const openDetail=p=>{setDetail(p);setQty(1)};
+const applyCoupon=()=>{const c=coupons.find(x=>x.code.toUpperCase()===coupon.trim().toUpperCase());if(!c)return say('Invalid coupon. Try NT37');if(sub<c.min)return say('Coupon needs minimum '+tk(c.min));setApplied(c);say('Coupon '+c.code+' applied: '+c.off+'% off')};
+const placeOrder=e=>{e.preventDefault();if(!cartItems.length)return say('Cart is empty');const o={id:'NT37-'+Date.now().toString().slice(-8),items:cartItems,total,sub,disc,delivery,coupon:applied?applied.code:'',...form,email:user?user.email:'guest',status:'Pending',date:new Date().toLocaleString()};persist('orders',[o,...orders],setOrders);persist('cart',[],setCart);setApplied(null);fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'order',order:o})}).catch(()=>{});setView('orders');say('Order placed successfully: '+o.id)};
+const signup=()=>{if(!auth.name||!auth.email||!auth.pass)return say('Fill name, email and password');if(users.find(u=>u.email===auth.email))return say('Account exists, please login');const u={name:auth.name,email:auth.email,pass:auth.pass,role:'customer'};persist('users',[...users,u],setUsers);persist('user',u,setUser);say('Welcome to NT37, '+u.name)};
+const login=()=>{if(auth.email==='admin@nt37.com'&&auth.pass==='admin123'){const u={name:'Admin',email:auth.email,role:'admin'};persist('user',u,setUser);setView('admin');return say('Admin logged in')}const u=users.find(x=>x.email===auth.email&&x.pass===auth.pass);if(!u)return say('Invalid login. Demo admin: admin@nt37.com / admin123');persist('user',u,setUser);say('Welcome back '+u.name)};
+const logout=()=>{persist('user',null,setUser);setView('home')};
+const addReview=(pid,rev)=>persist('reviews',[{id:'r'+Date.now(),pid,...rev},...reviews],setReviews);
+const value={view,setView,q,setQ,cat,setCat,sort,setSort,products,setProducts,cart,wish,orders,setOrders,coupons,setCoupons,reviews,users,user,detail,setDetail,qty,setQty,toast,say,coupon,setCoupon,applied,auth,setAuth,form,setForm,banner,setBanner,left,list,cartItems,sub,disc,delivery,total,addCart,setCartQty,removeCart,toggleWish,openDetail,applyCoupon,placeOrder,signup,login,logout,addReview,persist};
+return <Ctx.Provider value={value}>{children}</Ctx.Provider>}
