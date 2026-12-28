@@ -4,8 +4,8 @@ import Header from './Header';
 import Home from './Home';
 import ProductDetail from './ProductDetail';
 import CartCheckout from './CartCheckout';
-import {Wishlist,Orders,Auth} from './Account';
+import {Wishlist,Orders,Auth,Profile} from './Account';
 import Admin from './Admin';
 import Portfolio from './Portfolio';
 import Footer from './Footer';
-export default function Storefront(){const s=useStore();return <div><Header/><main className="wrap">{s.toast&&<div className="toast">{s.toast}</div>}{s.view==='home'&&<Home/>}{s.view==='wish'&&<Wishlist/>}{(s.view==='cart'||s.view==='checkout')&&<CartCheckout/>}{s.view==='orders'&&<Orders/>}{s.view==='auth'&&<Auth/>}{s.view==='portfolio'&&<Portfolio/>}{s.view==='admin'&&<Admin/>}</main><ProductDetail/><Footer/></div>}
+export default function Storefront(){const s=useStore();const v=s.view;return <div><Header/><main className="wrap">{s.toast&&<div className="toast">{s.toast}</div>}{(v==='home'||!v)&&<Home/>}{(v==='wish'||v==='wishlist')&&<Wishlist/>}{(v==='cart'||v==='checkout')&&<CartCheckout/>}{v==='orders'&&<Orders/>}{v==='profile'&&<Profile/>}{(v==='auth'||v==='login'||v==='signup')&&<Auth/>}{v==='admin'&&<Admin/>}{v==='portfolio'&&<Portfolio/>}{v==='detail'&&<ProductDetail/>}</main><Footer/></div>}
