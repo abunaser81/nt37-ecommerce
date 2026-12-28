@@ -4,37 +4,51 @@ import {useStore} from '../context/StoreContext';
 export default function Footer(){
   const s=useStore();
   const showProfile=Boolean(s.user)||Boolean(s.orders&&s.orders.length>0);
-  const go=v=>()=>s.setView(v);
-  return <footer className="foot"><div className="wrap">
-    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:24}}>
-      <div>
-        <h2>NT37</h2>
-        <p>Bangladesh online shopping — electronics, fashion, grocery, home, beauty and sports.</p>
-        <p>COD · bKash · Nagad · Nationwide delivery</p>
+  const go=v=>e=>{e.preventDefault();s.setView(v);};
+  return (
+    <footer className="yf-footer">
+      <style>{`
+        .yf-footer{background:#323232;color:#d9d9d9;padding:60px 8vw 24px}
+        .yf-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;max-width:1200px;margin:0 auto}
+        .yf-brand{font-size:36px;font-weight:800;color:#ff4c24;margin:0 0 18px}
+        .yf-footer p{line-height:1.7;margin:0 0 10px}
+        .yf-footer h3{color:#fff;font-size:20px;letter-spacing:1px;margin:6px 0 20px}
+        .yf-links{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+        .yf-footer a{color:#d9d9d9;text-decoration:none}
+        .yf-footer a:hover{color:#ff4c24}
+        .yf-social{display:flex;gap:14px;margin-top:24px}
+        .yf-social a{width:40px;height:40px;border:1px solid #d9d9d9;border-radius:50%;display:grid;place-items:center;font-weight:700}
+        .yf-bottom{max-width:1200px;margin:44px auto 0;padding-top:22px;border-top:1px solid #555;text-align:center}
+        @media(max-width:760px){.yf-grid{grid-template-columns:1fr}}
+      `}</style>
+      <div className="yf-grid">
+        <div>
+          <p className="yf-brand">NT37.</p>
+          <p>Bangladesh online shopping — electronics, fashion, grocery, home, beauty and sports. COD, bKash, Nagad and nationwide delivery.</p>
+          <div className="yf-social">
+            <a href="https://www.facebook.com/ab.naser.50032" target="_blank" rel="noreferrer" aria-label="Facebook">f</a>
+            <a href="https://github.com/abunaser81" target="_blank" rel="noreferrer" aria-label="GitHub">GH</a>
+            <a href="https://wa.me/8801832617081" target="_blank" rel="noreferrer" aria-label="WhatsApp">W</a>
+          </div>
+        </div>
+        <div>
+          <h3>COMPANY</h3>
+          <ul className="yf-links">
+            <li><a href="#" onClick={go('home')}>Home</a></li>
+            <li><a href="#" onClick={go('cart')}>Cart</a></li>
+            <li>{showProfile ? <a href="#" onClick={go('profile')}>Profile</a> : <a href="#" onClick={go('auth')}>Login</a>}</li>
+            <li><a href="https://ab-naser.vercel.app" target="_blank" rel="noreferrer">Developer Portfolio</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>GET IN TOUCH</h3>
+          <p><a href="tel:+8801832617081">01832-617081</a></p>
+          <p><a href="mailto:abunaser50032@gmail.com">abunaser50032@gmail.com</a></p>
+          <p>Chattogram, Bangladesh</p>
+          <p>Abu Bin Naser, B.Sc in CSE, PCIU</p>
+        </div>
       </div>
-      <div>
-        <h3>Owner &amp; Developer</h3>
-        <p><b>Abu Bin Naser</b></p>
-        <p>B.Sc in CSE</p>
-        <p>Port City International University (PCIU)</p>
-        <p>📍 Chattogram, Bangladesh</p>
-      </div>
-      <div>
-        <h3>Contact</h3>
-        <p>📞 <a href="tel:+8801832617081">01832617081</a></p>
-        <p>✉️ <a href="mailto:abunaser50032@gmail.com">abunaser50032@gmail.com</a></p>
-        <p>📍 Chattogram, Bangladesh</p>
-      </div>
-      <div>
-        <h3>Quick Links</h3>
-        <p><a href="#" onClick={e=>{e.preventDefault();go('home')();}}>Home</a></p>
-        <p><a href="#" onClick={e=>{e.preventDefault();go('cart')();}}>Cart</a></p>
-        <p>{showProfile
-          ? <a href="#" onClick={e=>{e.preventDefault();go('profile')();}}>Profile</a>
-          : <a href="#" onClick={e=>{e.preventDefault();go('auth')();}}>Login</a>}</p>
-      </div>
-    </div>
-    <hr/>
-    <p>© 2026 NT37 · Abu Bin Naser · B.Sc in CSE, PCIU · Chattogram, Bangladesh</p>
-  </div></footer>;
+      <div className="yf-bottom">Copyright 2026 © NT37. All Rights Reserved.</div>
+    </footer>
+  );
 }
