@@ -1,0 +1,2 @@
+@media(max-width:900px){.premium-strip{grid-template-columns:repeat(2,1fr)}.cat-rail{grid-template-columns:repeat(4,1fr)}.promo-grid{grid-template-columns:1fr}.hero{padding:34px 24px}.app-banner{flex-direction:column;align-items:start}}
+@media(max-width:560px){.premium-strip{grid-template-columns:1fr}.cat-rail{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.logo{font-size:26px}}
