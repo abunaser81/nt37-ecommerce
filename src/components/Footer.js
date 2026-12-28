@@ -8,7 +8,7 @@ export default function Footer(){
   return (
     <footer className="yf-footer">
       <style>{`
-        .yf-footer{background:#323232;color:#d9d9d9;padding:60px 8vw 24px}
+        .yf-footer{color:#d9d9d9;padding:60px 8vw 24px}
         .yf-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;max-width:1200px;margin:0 auto}
         .yf-brand{font-size:36px;font-weight:800;color:#ff4c24;margin:0 0 18px}
         .yf-footer p{line-height:1.7;margin:0 0 10px}
