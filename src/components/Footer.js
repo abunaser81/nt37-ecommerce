@@ -32,7 +32,7 @@ export default function Footer(){
           </div>
         </div>
         <div>
-          <h3>COMPANY</h3>
+          <h3>Quick Links</h3>
           <ul className="yf-links">
             <li><a href="#" onClick={go('home')}>Home</a></li>
             <li><a href="#" onClick={go('cart')}>Cart</a></li>
